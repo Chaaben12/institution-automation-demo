@@ -44,8 +44,50 @@ Format: lightweight ADR (Architecture Decision Record). Each entry records conte
 - **Decision:** public repository containing synthetic data only; secrets only in script properties/Secrets Manager; no real emails, names, or phone numbers.
 - **Consequences:** strict data hygiene at every step; all demo emails are routed to the owner's test address.
 
-## Open questions for the owner
+## D-006 - Attendance as a Google Apps Script web app
 
-- [ ] Confirm the fictional organization name and activity list.
-- [ ] Confirm guide languages: French for staff + Arabic for parents (default: yes).
-- [ ] Confirm time budget: 2–3 hours/day for 6 days, or lighter.
+- **Date:** 2026-12-29
+- **Status:** Accepted
+- **Context:** Staff need zero-install attendance, and the page must work on a phone with one click per member.
+- **Options:** (a) a second Google Form per member, (b) an editable Sheet with checkboxes, (c) a bound Apps Script web app.
+- **Decision:** (c) `doGet` serves a single self-contained HTML page; the client only sends a `member_id`, and `recordAttendance` re-validates it server-side.
+- **Consequences:** needs a one-time manual deployment (`Execute as me`, `Access: anyone`); duplicates prevented per `(date, member_id)`; anyone with the link can view the synthetic roster and mark attendance (accepted for the demo; PIN/authenticated deployment planned for a real pilot).
+
+## D-007 - Monthly report by scheduled PDF email, not a dashboard
+
+- **Date:** 2026-12-29
+- **Status:** Accepted
+- **Context:** The director does not want to log in just to read numbers.
+- **Decision:** `generateMonthlyReport` aggregates from the `Attendance` sheet (per activity: active members, sessions, marks, members present, average per session), builds a PDF via a temporary Google Doc, emails it to `TEST_EMAIL`, logs a row in `Reports`, and is scheduled on day 1 at ~8h. A spreadsheet menu `Démo MJRA` allows a manual run.
+- **Consequences:** reports live in the inbox; no dashboard to maintain; email quota limits noted.
+
+## D-008 - Normalise dates stored as Date objects
+
+- **Date:** 2026-12-29
+- **Status:** Accepted
+- **Context:** Google Sheets converts `yyyy-MM-dd` strings to `Date` values; the first end-to-end report test produced 0 marks because month filtering compared strings.
+- **Decision:** `readAttendance_` formats `Date` values with the configured timezone (`Europe/Moscow`) before comparison; `String` values are sliced safely.
+- **Consequences:** verified result `marks = 30, uniqueMembers = 15` for `2026-12`. Timezone is explicit in `Config` and can be changed per tenant.
+
+## D-009 - Fix PDF card builder after production-style logs
+
+- **Date:** 2026-12-29
+- **Status:** Accepted
+- **Context:** The first real form submission created `MJRA-016` but the email failed: `TypeError: Cannot read properties of null (reading 'setBold')` at `generateMembershipCard_`.
+- **Decision:** do not chain `Paragraph.setText(...).setBold(...)`; call `setText` on the paragraph variable, then style the same object.
+- **Consequences:** card email delivered with PDF attachment and QR code for the next submission (`MJRA-017`); fixed in commit `4905cd2`.
+
+## D-010 - Demo helper functions stay in the script
+
+- **Date:** 2026-12-29
+- **Status:** Accepted
+- **Context:** The demo needs repeatable synthetic attendance data and a manual email test without UI clicks.
+- **Decision:** keep `seedDemoAttendance`, `demoCheckInToday`, `testCard` and `ping` as clearly labelled demo helpers; they only touch synthetic members.
+- **Consequences:** `seedDemoAttendance` is idempotent per `(member_id, date)`; helpers are excluded from the real-institution migration path.
+
+## Resolved questions
+
+- [x] Fictional organization name: **Maison des Jeunes Rêve & Action (MJRA — fictive)**; activities: Théâtre, Football, Informatique, Musique, Aide aux devoirs.
+- [x] Guide languages: French for staff + Arabic for parents.
+- [x] Time budget: 6 working days per demo; 3 demo weeks + 12 study weeks recommended (15 weeks total).
+- [x] Browser/account: dedicated test Google account; all demo email is routed to `TEST_EMAIL` (owner's test inbox).
