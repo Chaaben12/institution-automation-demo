@@ -1,0 +1,16 @@
+member_id,display_name,age_group,activity,guardian_consent,email
+MJRA-001,Adhérent 01,12-14,Théâtre,Non,adherent01@example.invalid
+MJRA-002,Adhérent 02,12-14,Théâtre,Oui,adherent02@example.invalid
+MJRA-003,Adhérent 03,15-17,Théâtre,Oui,adherent03@example.invalid
+MJRA-004,Adhérent 04,12-14,Football,Non,adherent04@example.invalid
+MJRA-005,Adhérent 05,15-17,Football,Oui,adherent05@example.invalid
+MJRA-006,Adhérent 06,18-25,Football,Oui,adherent06@example.invalid
+MJRA-007,Adhérent 07,12-14,Informatique,Non,adherent07@example.invalid
+MJRA-008,Adhérent 08,15-17,Informatique,Oui,adherent08@example.invalid
+MJRA-009,Adhérent 09,18-25,Informatique,Oui,adherent09@example.invalid
+MJRA-010,Adhérent 10,12-14,Musique,Non,adherent10@example.invalid
+MJRA-011,Adhérent 11,15-17,Musique,Oui,adherent11@example.invalid
+MJRA-012,Adhérent 12,18-25,Musique,Oui,adherent12@example.invalid
+MJRA-013,Adhérent 13,15-17,Aide aux devoirs,Oui,adherent13@example.invalid
+MJRA-014,Adhérent 14,12-14,Aide aux devoirs,Oui,adherent14@example.invalid
+MJRA-015,Adhérent 15,18-25,Aide aux devoirs,Oui,adherent15@example.invalid

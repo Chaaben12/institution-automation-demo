@@ -1,0 +1,14 @@
+# Local and sensitive files — never commit
+.env
+*.env
+secrets/
+credentials/
+*.pem
+*.key
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+
+# Real data must never be placed in this repository
+# Only data/synthetic/ is allowed
