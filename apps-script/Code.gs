@@ -694,13 +694,20 @@ function readMembers_(ss) {
 function readAttendance_(ss) {
   const sheet = ss.getSheetByName(SHEET_ATTENDANCE);
   if (!sheet || sheet.getLastRow() < 2) return [];
+  const cfg = getConfigMap_(ss);
+  const tz = cfg.TIMEZONE || ss.getSpreadsheetTimeZone();
   return sheet
     .getRange(2, 1, sheet.getLastRow() - 1, ATTENDANCE_HEADERS.length)
     .getValues()
     .map(function (r) {
+      const rawDate = r[1];
+      const date =
+        rawDate instanceof Date
+          ? Utilities.formatDate(rawDate, tz, 'yyyy-MM-dd')
+          : String(rawDate).trim().slice(0, 10);
       return {
         timestamp: r[0],
-        date: String(r[1]).slice(0, 10),
+        date: date,
         member_id: String(r[2]).trim(),
         display_name: String(r[3]).trim(),
         activity: String(r[4]).trim(),
