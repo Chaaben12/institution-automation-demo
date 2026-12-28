@@ -39,11 +39,22 @@ Small youth centers, kindergartens, and primary schools in Tunisia often manage 
 | Deliverable | Status |
 |---|---|
 | Public repository with synthetic data | Day 1 scaffold |
-| Working demo (form → card → attendance → report) | Day 2–3 |
+| Registration form → member ID → PDF card by email | Day 2 code ready |
+| Attendance web app + monthly report | Day 3 (next) |
 | One-page guide (FR + AR) | Day 4 |
 | 90-second video script + recording | Day 4–6 |
 | README, DECISIONS.md, scope, screenshots | Day 1–6 |
 | Simulated before/after measurements (clearly labelled) | Day 4–5 |
+
+## Quick start (demo)
+
+1. Create a blank Google Sheet (dedicated demo account).
+2. Extensions → Apps Script → paste `apps-script/Code.gs`.
+3. Run `setupDemo()` and authorize.
+4. Open the Google Form link shown in the `Config` sheet and submit a synthetic response.
+5. Check `Members` for the new `MJRA-…` ID and the test email inbox for the PDF card.
+
+Detailed steps: `docs/setup-day2.md`.
 
 ## Simulated success metrics (to be measured, not claimed)
 
@@ -63,9 +74,11 @@ These are **estimates to be measured in a simulated scenario**, not client resul
 ## Repository layout
 
 ```
-docs/scope.md          # problem, users, workflow, scope, privacy baseline
-DECISIONS.md           # architecture and product decision log
-data/synthetic/        # synthetic data only (never real data)
+apps-script/Code.gs     # Google Apps Script (setup, form trigger, PDF card)
+docs/scope.md           # problem, users, workflow, scope, privacy baseline
+docs/setup-day2.md      # step-by-step setup (Google Sheet + Apps Script)
+DECISIONS.md            # architecture and product decision log
+data/synthetic/         # synthetic data only (never real data)
 ```
 
 ## Disclaimer
