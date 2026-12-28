@@ -75,16 +75,35 @@ const SYNTHETIC_MEMBERS = [
  * Creates sheets, config, synthetic data, Google Form, and the form-submit trigger.
  */
 function setupDemo() {
+  try {
+    setupDemoInternal_();
+  } catch (err) {
+    const details = err && err.stack ? err.stack : String(err);
+    console.error('setupDemo FAILED: ' + details);
+    try {
+      SpreadsheetApp.getUi().alert('setupDemo a échoué. Copiez le journal d’exécution.\n\n' + details);
+    } catch (uiErr) {
+      // No UI available.
+    }
+    throw err;
+  }
+}
+
+function setupDemoInternal_() {
+  console.log('setupDemo: start');
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) {
     throw new Error('Ouvrez ce script depuis Google Sheets (Extensions > Apps Script).');
   }
+  console.log('setupDemo: spreadsheet = ' + ss.getName() + ' (' + ss.getId() + ')');
 
   ensureSheet_(ss, SHEET_MEMBERS, MEMBER_HEADERS);
   ensureSheet_(ss, SHEET_ATTENDANCE, ATTENDANCE_HEADERS);
   const configSheet = ensureSheet_(ss, SHEET_CONFIG, ['key', 'value', 'description']);
+  console.log('setupDemo: sheets ready');
 
   const ownerEmail = getOwnerEmail_();
+  console.log('setupDemo: owner email = ' + (ownerEmail || '(empty)'));
   const existing = getConfigMap_(ss);
   CONFIG_DEFAULTS.forEach(([key, value, description]) => {
     if (!(key in existing)) {
@@ -94,27 +113,33 @@ function setupDemo() {
       configSheet.appendRow([key, v, description]);
     }
   });
+  console.log('setupDemo: config ready');
 
   const membersSheet = ss.getSheetByName(SHEET_MEMBERS);
   if (membersSheet.getLastRow() === 1) {
     seedSyntheticMembers_(membersSheet);
   }
+  console.log('setupDemo: synthetic members ready (rows=' + membersSheet.getLastRow() + ')');
 
   let cfg = getConfigMap_(ss);
   let form = null;
   if (cfg.FORM_ID) {
     try {
       form = FormApp.openById(cfg.FORM_ID);
+      console.log('setupDemo: reusing existing form ' + cfg.FORM_ID);
     } catch (err) {
       form = null;
     }
   }
   if (!form) {
+    console.log('setupDemo: creating Google Form...');
     form = createRegistrationForm_(ss);
     setConfigValue_(ss, 'FORM_ID', form.getId());
     setConfigValue_(ss, 'FORM_URL', form.getPublishedUrl());
+    console.log('setupDemo: form saved in Config: ' + form.getId());
   }
 
+  console.log('setupDemo: ensuring form submit trigger...');
   ensureFormSubmitTrigger_(ss);
 
   cfg = getConfigMap_(ss);
@@ -261,6 +286,7 @@ function seedSyntheticMembers_(membersSheet) {
 
 function createRegistrationForm_(ss) {
   const form = FormApp.create('Inscription — MJRA (démo fictive)');
+  console.log('createRegistrationForm_: created ' + form.getId());
   form.setDescription(
     'Démonstration — données synthétiques uniquement. N’utilisez aucune donnée réelle.'
   );
@@ -285,7 +311,9 @@ function createRegistrationForm_(ss) {
     .setHelpText('Pour un mineur : « Oui » seulement avec l’accord du représentant légal (démo fictive).')
     .setRequired(true);
 
+  console.log('createRegistrationForm_: questions ready');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  console.log('createRegistrationForm_: destination linked');
   return form;
 }
 
@@ -296,6 +324,7 @@ function ensureFormSubmitTrigger_(ss) {
     }
   });
   ScriptApp.newTrigger('onFormSubmit').forSpreadsheet(ss).onFormSubmit().create();
+  console.log('ensureFormSubmitTrigger_: created');
 }
 
 function getAnswer_(namedValues, title) {
