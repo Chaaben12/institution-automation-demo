@@ -18,7 +18,7 @@
 
 | Task | Manual (estimated) | Demo prototype | How the prototype does it |
 |---|---|---|---|
-| Register one member + card | 10–15 min | **< 1 min** of staff typing (form) | Form → `MJRA-NNN` → PDF card with QR emailed automatically |
+| Register one member + card | 10–15 min | **< 1 min** of staff typing (form) | Form → `MJGG-NNN` → PDF card with QR emailed automatically |
 | Mark a presence | 5–10 s on paper + re-entry later | **1 click** (~2 s) | Attendance web app, idempotent per day |
 | Monthly report | ~1.5 h | **0 min** of manual work | Scheduled PDF email on the 1st, logged in `Reports` |
 | End-of-month attendance compile | ~2 h | **0 min** | Aggregated directly from `Attendance` |
@@ -30,7 +30,7 @@ and presence compilation, plus ~2–3 h for 10 new registrations.
 
 - `seedDemoAttendance` produced **30** synthetic attendance marks (15 members, 3 dates).
 - `generateMonthlyReport` produced **marks = 30, uniqueMembers = 15**, month `2026-12`.
-- Form submit produced the next sequential IDs `MJRA-016` and `MJRA-017`.
+- Form submit produced the next sequential IDs `MJGG-016` and `MJGG-017`.
 - Email delivery confirmed for the card PDF and the monthly report PDF in the test inbox.
 
 ## Why keep this slide honest in interviews

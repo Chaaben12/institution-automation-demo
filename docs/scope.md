@@ -1,6 +1,6 @@
-# Scope — Youth Center Automation Demo (fictional)
+# Scope — Youth Center Automation Demo (MJGG)
 
-Organization: **Maison des Jeunes Rêve & Action (MJRA — fictive)**
+Organization: **دار الشباب القصر قفصة — Maison de Jeunes Gsar Gafsa (MJGG)** — independent demonstration prototype (not affiliated, not deployed).
 Sprint: 6 working days (Day 7 = rest/buffer). All data is synthetic.
 
 ## 1. Problem statement
@@ -61,7 +61,7 @@ Attendance sheet (timestamp) ──► monthly trigger (1st, 08:00)
 - The demo account is owned by the portfolio owner; sharing is restricted.
 - PDFs and reports go to the owner's configured test address, never to synthetic `example.invalid` addresses.
 - No real data in screenshots, guides, video, GitHub, or AI prompts.
-- Each demo file carries the fictional/synthetic disclaimer.
+- Each demo file carries the synthetic-data disclaimer (and the independence note from the README).
 
 ## 7. Simulated metrics (measured on synthetic scenario, clearly labelled)
 

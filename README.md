@@ -1,17 +1,20 @@
 # Institution Automation Demo
 
-> **Demonstration project — fictional organization, synthetic data only.**
-> No real personal data is used, collected, or published — especially no children's data.
+> **Demonstration project — synthetic data only.**
+> Independent prototype inspired by a local youth center in Tunisia.
+> Not commissioned by, deployed at, or affiliated with the youth center; no real personal data is used.
 
-## Fictional organization
+## Demonstration organization
 
-**Maison des Jeunes Rêve & Action (MJRA — fictive)** — a youth center in Tunisia (fictional). Any resemblance to a real organization is unintended.
+**دار الشباب القصر قفصة — Maison de Jeunes Gsar Gafsa (MJGG)** — El Ksar, Gafsa (Tunisia).
+This repository uses the center's name for a realism-grounded, **independent demonstration prototype**:
+it is not official, not commissioned, and not deployed there. All people, attendance and reports are synthetic.
 
 ## Live demo (synthetic data only)
 
 - **Registration form:** https://docs.google.com/forms/d/e/1FAIpQLSeQrep_NnU0mpbozS39PEDb6GI_xH4k1zV1DIHZj5qxkajpzw/viewform
 - **Attendance web app:** https://script.google.com/macros/s/AKfycbzw9JVYwFwS6zUdhAbPY_gq7Fx5OLhBcsRrZRncGDsM_Wmsw_kpRrv84xXf4lMZSwP7og/exec
-- **Demo account:** a dedicated test Gmail account (the data is fictional; the links stay up for portfolio review).
+- **Demo account:** a test Gmail account (the data is synthetic; the links stay up for portfolio review).
 - **Screenshot:** `docs/screenshots/attendance-webapp.png`
 
 Please do not submit real personal data through these links.
@@ -48,7 +51,7 @@ Small youth centers, kindergartens, and primary schools in Tunisia often manage 
 | Deliverable | Status |
 |---|---|
 | Public repository with synthetic data | Done |
-| Registration form → member ID → PDF card by email | Tested end to end (`MJRA-016`, `MJRA-017`) |
+| Registration form → member ID → PDF card by email | Tested end to end (`MJGG-016`, `MJGG-017`) |
 | One-click attendance web app (idempotent per day) | Deployed and tested (`présent ✓`) |
 | Monthly PDF report + scheduled email (1st of month) | Tested (`2026-12`: 30 marks, 15 members) |
 | One-page guide (FR staff + AR parents) | Done — `guides/` |
@@ -63,7 +66,7 @@ Small youth centers, kindergartens, and primary schools in Tunisia often manage 
 2. Extensions → Apps Script → paste `apps-script/Code.gs`.
 3. Run `setupDemo()` and authorize.
 4. Open the Google Form link shown in the `Config` sheet and submit a synthetic response.
-5. Check `Members` for the new `MJRA-…` ID and the test email inbox for the PDF card.
+5. Check `Members` for the new `MJGG-…` ID and the test email inbox for the PDF card.
 
 Detailed steps: `docs/setup-day2.md`.
 
@@ -100,4 +103,4 @@ data/synthetic/         # synthetic data only (never real data)
 
 ## Disclaimer
 
-This is an independent portfolio prototype. It was not commissioned by, deployed at, or affiliated with any real institution. Organization names are fictional.
+This is an independent portfolio prototype. It was not commissioned by, deployed at, or affiliated with the youth center whose name it uses for context; no real personal data is collected or published.

@@ -1,14 +1,16 @@
 /**
- * MJRA — fictional youth-center automation demo (Week 1, Day 2)
+ * MJGG — youth-center automation demo (Week 1)
  * ---------------------------------------------------------------
- * DEMONSTRATION PROJECT — fictional organization, synthetic data only.
+ * DEMONSTRATION PROJECT — synthetic data only.
+ * Named after « دار الشباب القصر قفصة — Maison de Jeunes Gsar Gafsa »
+ * as an independent prototype: not commissioned, not affiliated, not deployed.
  * Never put real personal data (especially children's data) in this project.
  *
  * Bound script: open the Google Sheet, then Extensions > Apps Script,
  * paste this file, run setupDemo(), and authorize.
  */
 
-const ORG_NAME_DEFAULT = 'Maison des Jeunes Rêve & Action (fictif)';
+const ORG_NAME_DEFAULT = 'Maison de Jeunes Gsar Gafsa — دار الشباب القصر قفصة';
 
 const SHEET_MEMBERS = 'Members';
 const SHEET_ATTENDANCE = 'Attendance';
@@ -52,7 +54,7 @@ const AGE_GROUPS = ['12-14', '15-17', '18-25'];
 const ACTIVITIES = ['Théâtre', 'Football', 'Informatique', 'Musique', 'Aide aux devoirs'];
 
 const CONFIG_DEFAULTS = [
-  ['ORG_NAME', ORG_NAME_DEFAULT, 'Nom de l’organisation fictive'],
+  ['ORG_NAME', ORG_NAME_DEFAULT, 'Nom affiché de l’organisation (démo)'],
   ['TEST_EMAIL', '', 'Adresse qui reçoit tous les emails de démo (jamais les adresses synthétiques)'],
   ['TIMEZONE', '', 'Fuseau horaire (rempli par setupDemo)'],
   ['AI_MODE', 'template', 'template = aucun appel IA externe'],
@@ -62,21 +64,21 @@ const CONFIG_DEFAULTS = [
 ];
 
 const SYNTHETIC_MEMBERS = [
-  ['MJRA-001', '2026-12-01 09:00:00', 'Adhérent 01', '12-14', 'Théâtre', 'Oui', 'active'],
-  ['MJRA-002', '2026-12-01 09:00:00', 'Adhérent 02', '12-14', 'Théâtre', 'Oui', 'active'],
-  ['MJRA-003', '2026-12-01 09:00:00', 'Adhérent 03', '15-17', 'Théâtre', 'Oui', 'active'],
-  ['MJRA-004', '2026-12-01 09:00:00', 'Adhérent 04', '12-14', 'Football', 'Oui', 'active'],
-  ['MJRA-005', '2026-12-01 09:00:00', 'Adhérent 05', '15-17', 'Football', 'Oui', 'active'],
-  ['MJRA-006', '2026-12-01 09:00:00', 'Adhérent 06', '18-25', 'Football', 'Sans objet (majeur)', 'active'],
-  ['MJRA-007', '2026-12-01 09:00:00', 'Adhérent 07', '12-14', 'Informatique', 'Oui', 'active'],
-  ['MJRA-008', '2026-12-01 09:00:00', 'Adhérent 08', '15-17', 'Informatique', 'Oui', 'active'],
-  ['MJRA-009', '2026-12-01 09:00:00', 'Adhérent 09', '18-25', 'Informatique', 'Sans objet (majeur)', 'active'],
-  ['MJRA-010', '2026-12-01 09:00:00', 'Adhérent 10', '12-14', 'Musique', 'Oui', 'active'],
-  ['MJRA-011', '2026-12-01 09:00:00', 'Adhérent 11', '15-17', 'Musique', 'Oui', 'active'],
-  ['MJRA-012', '2026-12-01 09:00:00', 'Adhérent 12', '18-25', 'Musique', 'Sans objet (majeur)', 'active'],
-  ['MJRA-013', '2026-12-01 09:00:00', 'Adhérent 13', '15-17', 'Aide aux devoirs', 'Oui', 'active'],
-  ['MJRA-014', '2026-12-01 09:00:00', 'Adhérent 14', '12-14', 'Aide aux devoirs', 'Oui', 'active'],
-  ['MJRA-015', '2026-12-01 09:00:00', 'Adhérent 15', '18-25', 'Aide aux devoirs', 'Sans objet (majeur)', 'active']
+  ['MJGG-001', '2026-12-01 09:00:00', 'Adhérent 01', '12-14', 'Théâtre', 'Oui', 'active'],
+  ['MJGG-002', '2026-12-01 09:00:00', 'Adhérent 02', '12-14', 'Théâtre', 'Oui', 'active'],
+  ['MJGG-003', '2026-12-01 09:00:00', 'Adhérent 03', '15-17', 'Théâtre', 'Oui', 'active'],
+  ['MJGG-004', '2026-12-01 09:00:00', 'Adhérent 04', '12-14', 'Football', 'Oui', 'active'],
+  ['MJGG-005', '2026-12-01 09:00:00', 'Adhérent 05', '15-17', 'Football', 'Oui', 'active'],
+  ['MJGG-006', '2026-12-01 09:00:00', 'Adhérent 06', '18-25', 'Football', 'Sans objet (majeur)', 'active'],
+  ['MJGG-007', '2026-12-01 09:00:00', 'Adhérent 07', '12-14', 'Informatique', 'Oui', 'active'],
+  ['MJGG-008', '2026-12-01 09:00:00', 'Adhérent 08', '15-17', 'Informatique', 'Oui', 'active'],
+  ['MJGG-009', '2026-12-01 09:00:00', 'Adhérent 09', '18-25', 'Informatique', 'Sans objet (majeur)', 'active'],
+  ['MJGG-010', '2026-12-01 09:00:00', 'Adhérent 10', '12-14', 'Musique', 'Oui', 'active'],
+  ['MJGG-011', '2026-12-01 09:00:00', 'Adhérent 11', '15-17', 'Musique', 'Oui', 'active'],
+  ['MJGG-012', '2026-12-01 09:00:00', 'Adhérent 12', '18-25', 'Musique', 'Sans objet (majeur)', 'active'],
+  ['MJGG-013', '2026-12-01 09:00:00', 'Adhérent 13', '15-17', 'Aide aux devoirs', 'Oui', 'active'],
+  ['MJGG-014', '2026-12-01 09:00:00', 'Adhérent 14', '12-14', 'Aide aux devoirs', 'Oui', 'active'],
+  ['MJGG-015', '2026-12-01 09:00:00', 'Adhérent 15', '18-25', 'Aide aux devoirs', 'Sans objet (majeur)', 'active']
 ];
 
 /**
@@ -207,11 +209,11 @@ function onFormSubmit(e) {
   const pdf = generateMembershipCard_(memberId, name, activity, ageGroup, cfg);
   MailApp.sendEmail({
     to: email,
-    subject: '[DÉMO MJRA] Carte de membre — ' + memberId,
+    subject: '[DÉMO MJGG] Carte de membre — ' + memberId,
     body:
       'Bonjour,\n\n' +
       'Voici la carte de membre de démonstration pour ' + name + ' (' + memberId + ').\n\n' +
-      'Projet de démonstration : organisation fictive, données synthétiques. Aucune donnée réelle.\n\n' +
+      'Projet de démonstration — données synthétiques uniquement. Aucune donnée réelle.\n\n' +
       '— ' + (cfg.ORG_NAME || ORG_NAME_DEFAULT),
     attachments: [pdf],
     name: cfg.ORG_NAME || ORG_NAME_DEFAULT
@@ -221,7 +223,7 @@ function onFormSubmit(e) {
 }
 
 /**
- * Manual test: generates and emails a card for synthetic member MJRA-001.
+ * Manual test: generates and emails a card for synthetic member MJGG-001.
  */
 function testCard() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -233,13 +235,13 @@ function testCard() {
   if (!email) {
     throw new Error('Renseignez TEST_EMAIL dans l’onglet Config.');
   }
-  const pdf = generateMembershipCard_('MJRA-001', 'Adhérent 01', 'Théâtre', '12-14', cfg);
+  const pdf = generateMembershipCard_('MJGG-001', 'Adhérent 01', 'Théâtre', '12-14', cfg);
   MailApp.sendEmail({
     to: email,
-    subject: '[DÉMO MJRA] Test carte — MJRA-001',
+    subject: '[DÉMO MJGG] Test carte — MJGG-001',
     body:
       'Test manuel de la carte de démonstration.\n\n' +
-      'Organisation fictive, données synthétiques. Aucune donnée réelle.',
+      'Données synthétiques uniquement. Aucune donnée réelle.',
     attachments: [pdf],
     name: cfg.ORG_NAME || ORG_NAME_DEFAULT
   });
@@ -298,7 +300,7 @@ function seedSyntheticMembers_(membersSheet) {
 }
 
 function createRegistrationForm_(ss) {
-  const form = FormApp.create('Inscription — MJRA (démo fictive)');
+  const form = FormApp.create('Inscription — Maison de Jeunes Gsar Gafsa (démo)');
   console.log('createRegistrationForm_: created ' + form.getId());
   form.setDescription(
     'Démonstration — données synthétiques uniquement. N’utilisez aucune donnée réelle.'
@@ -354,11 +356,11 @@ function nextMemberId_(membersSheet) {
   if (last > 1) {
     const ids = membersSheet.getRange(2, 1, last - 1, 1).getValues().flat();
     ids.forEach(id => {
-      const match = /^MJRA-(\d+)$/.exec(String(id).trim());
+      const match = /^MJGG-(\d+)$/.exec(String(id).trim());
       if (match) max = Math.max(max, parseInt(match[1], 10));
     });
   }
-  return 'MJRA-' + String(max + 1).padStart(3, '0');
+  return 'MJGG-' + String(max + 1).padStart(3, '0');
 }
 
 /**
@@ -370,7 +372,7 @@ function generateMembershipCard_(memberId, name, activity, ageGroup, cfg) {
   const qrApi =
     (cfg && cfg.QR_API) ||
     'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=';
-  const qrUrl = qrApi + encodeURIComponent('MJRA:' + memberId);
+  const qrUrl = qrApi + encodeURIComponent('MJGG:' + memberId);
 
   let qrBlob = null;
   try {
@@ -419,7 +421,7 @@ function generateMembershipCard_(memberId, name, activity, ageGroup, cfg) {
   if (qrBlob) {
     qrPara.appendInlineImage(qrBlob).setWidth(130).setHeight(130);
     right
-      .appendParagraph('QR = MJRA:' + memberId)
+      .appendParagraph('QR = MJGG:' + memberId)
       .setFontSize(8)
       .setAlignment(DocumentApp.HorizontalAlignment.CENTER);
   } else {
@@ -460,7 +462,7 @@ function ping() {
 function onOpen() {
   try {
     SpreadsheetApp.getUi()
-      .createMenu('Démo MJRA')
+      .createMenu('Démo MJGG')
       .addItem('Générer le rapport mensuel maintenant', 'generateMonthlyReport')
       .addItem('Programmer le rapport mensuel (1er du mois)', 'installMonthlyReportTrigger')
       .addToUi();
@@ -475,7 +477,7 @@ function onOpen() {
  */
 function doGet() {
   return HtmlService.createHtmlOutput(ATTENDANCE_HTML)
-    .setTitle('Présence — MJRA (démo fictive)')
+    .setTitle('Présence — MJGG (démo)')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -545,10 +547,10 @@ function recordAttendance(memberId) {
 
 /**
  * Demo helper: records today's attendance for three synthetic members using
- * the exact same function as the web app button (MJRA-001..003).
+ * the exact same function as the web app button (MJGG-001..003).
  */
 function demoCheckInToday() {
-  const result = ['MJRA-001', 'MJRA-002', 'MJRA-003'].map(function (id) {
+  const result = ['MJGG-001', 'MJGG-002', 'MJGG-003'].map(function (id) {
     return recordAttendance(id);
   });
   console.log('demoCheckInToday: ' + JSON.stringify(result));
@@ -605,12 +607,12 @@ function generateMonthlyReport(monthParam) {
   const pdf = buildMonthlyReportPdf_(month, stats, totalMarks, uniqueCount, members.length, cfg, tz);
   MailApp.sendEmail({
     to: email,
-    subject: '[DÉMO MJRA] Rapport mensuel — ' + month,
+    subject: '[DÉMO MJGG] Rapport mensuel — ' + month,
     body:
       'Bonjour,\n\n' +
       'Veuillez trouver ci-joint le rapport mensuel de démonstration pour ' + month + '.\n' +
       'Présences pointées : ' + totalMarks + ' — membres présents : ' + uniqueCount + '.\n\n' +
-      'Organisation fictive, données synthétiques. Aucune donnée réelle.\n\n' +
+      'Données synthétiques uniquement. Aucune donnée réelle.\n\n' +
       '— ' + (cfg.ORG_NAME || ORG_NAME_DEFAULT),
     attachments: [pdf],
     name: cfg.ORG_NAME || ORG_NAME_DEFAULT
@@ -648,7 +650,7 @@ function seedDemoAttendance() {
   const seen = {};
   readAttendance_(ss).forEach(function (r) { seen[r.member_id + '|' + r.date] = true; });
   const members = readMembers_(ss).filter(function (m) {
-    return m.status === 'active' && m.member_id <= 'MJRA-015';
+    return m.status === 'active' && m.member_id <= 'MJGG-015';
   });
   const sheet = ss.getSheetByName(SHEET_ATTENDANCE);
   let added = 0;
@@ -815,8 +817,8 @@ const ATTENDANCE_HTML =
 '.m small{display:block;color:#607d8b;font-weight:normal;margin-top:2px}' +
 '#msg{margin-top:12px;font-size:13px;color:#607d8b;min-height:18px}' +
 '</style></head><body>' +
-'<h1 id="org">Présence — MJRA</h1>' +
-'<div class="warn">Démonstration : organisation fictive, données synthétiques uniquement. N’enregistrez aucune personne réelle.</div>' +
+'<h1 id="org">Présence — MJGG</h1>' +
+'<div class="warn">Démonstration : données synthétiques uniquement. N’enregistrez aucune personne réelle.</div>' +
 '<div class="date" id="date">Chargement…</div>' +
 '<div class="acts" id="acts"></div>' +
 '<div class="grid" id="grid"></div>' +

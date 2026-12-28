@@ -1,6 +1,6 @@
 # Privacy & security baseline — Week 1 demo
 
-Scope: the fictional youth-center prototype (Google Sheets + Apps Script).
+Scope: the independent youth-center demonstration prototype (Google Sheets + Apps Script), using the name of دار الشباب القصر قفصة — Maison de Jeunes Gsar Gafsa (MJGG) without affiliation.
 Status: **demo / synthetic data only**. Nothing here is a claim of production hardening;
 it documents the minimum baseline respected by the prototype and the next controls planned
 for the cloud-security layer.
@@ -14,10 +14,10 @@ for the cloud-security layer.
 | Attendance rows (date, member id, activity, `present`) | `Attendance` sheet | No |
 | Monthly aggregates | `Reports` sheet, report PDF | No |
 | Recipient email | `Config` key `TEST_EMAIL` | Owner's own test address only |
-| QR payload | `MJRA:<member_id>` | No personal data |
+| QR payload | `MJGG:<member_id>` | No personal data |
 
 Rules: no real names, emails, phones, photos, health or school information; no children's data.
-Every generated document carries the note « document de démonstration — données fictives ».
+Every generated document carries the note « document de démonstration — données synthétiques ».
 
 ## 2. Access control
 
@@ -39,7 +39,7 @@ Every generated document carries the note « document de démonstration — donn
 - Date aggregation normalises Google Sheets `Date` objects using the configured timezone
   (`Europe/Moscow` in the current demo account), avoiding off-by-one month bugs.
 - No `eval`, no dynamic code, no external registry at runtime except the QR image API
-  (`api.qrserver.com`, receives only `MJRA:<member_id>` — no personal data).
+  (`api.qrserver.com`, receives only `MJGG:<member_id>` — no personal data).
 
 ## 4. AI governance
 
@@ -59,8 +59,8 @@ Every generated document carries the note « document de démonstration — donn
 
 ## 6. Verification performed (29 Dec 2026)
 
-- Form → new `MJRA-016` / `MJRA-017` rows created as `active`.
-- Card email received with PDF attachment (`carte-MJRA-017.pdf`) and QR code.
+- Form → new `MJGG-016` / `MJGG-017` rows created as `active`.
+- Card email received with PDF attachment (`carte-MJGG-017.pdf`) and QR code.
 - Attendance web app lists active members, shows `présent ✓` after recording.
 - Duplicate-protection logic verified through idempotent `recordAttendance` calls.
 - Monthly report emailed (`rapport-2026-12.pdf`) and logged in `Reports`.

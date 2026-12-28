@@ -1,10 +1,10 @@
 # Setup — Week 1, Day 3 (attendance web app + monthly report)
 
-> Démonstration uniquement : organisation fictive, données synthétiques.
+> Démonstration uniquement : prototype indépendant, données synthétiques.
 
 ## 1. Mettre à jour le code
 
-1. Ouvrir le classeur `MJRA — Démo (fictif)` → **Extensions → Apps Script**.
+1. Ouvrir le classeur `MJGG — Démo (synthétique)` → **Extensions → Apps Script**.
 2. Dans `Code.gs` : **Ctrl+A**, **Delete**, puis coller la nouvelle version de `apps-script/Code.gs`.
 3. **Ctrl+S**.
 4. Exécuter la fonction **`setupDemo`** une fois :
@@ -15,7 +15,7 @@
 
 1. En haut à droite : **Déployer → Nouveau déploiement**.
 2. Roue dentée ⚙ → **Application Web**.
-3. Description : `Présence MJRA (démo)`.
+3. Description : `Présence MJGG (démo)`.
 4. **Exécuter en tant que** : `Moi`.
 5. **Qui a accès** : `Tous` (ou `Toute personne disposant du lien`).
 6. **Déployer**, puis **Autoriser l'accès** si demandé.
@@ -32,8 +32,8 @@
 
 ## 4. Tester le rapport mensuel
 
-1. Dans le classeur, menu **Démo MJRA → Générer le rapport mensuel maintenant**.
-2. Vérifier l'email `[DÉMO MJRA] Rapport mensuel — AAAA-MM` avec le PDF `rapport-AAAA-MM.pdf`.
+1. Dans le classeur, menu **Démo MJGG → Générer le rapport mensuel maintenant**.
+2. Vérifier l'email `[DÉMO MJGG] Rapport mensuel — AAAA-MM` avec le PDF `rapport-AAAA-MM.pdf`.
 3. Vérifier l'onglet `Reports` : une ligne avec le mois, la date, les compteurs et l'email.
 
 ## 5. Règles de sécurité

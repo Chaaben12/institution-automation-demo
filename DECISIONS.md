@@ -1,6 +1,6 @@
 # Decision Log
 
-Project: Institution Automation Demo — fictional youth center
+Project: Institution Automation Demo — دار الشباب القصر قفصة / Maison de Jeunes Gsar Gafsa (MJGG), independent demonstration prototype
 Format: lightweight ADR (Architecture Decision Record). Each entry records context, options, decision, and trade-offs.
 
 ## D-001 — Build the prototype with Google Workspace (Forms + Sheets + Apps Script)
@@ -12,12 +12,12 @@ Format: lightweight ADR (Architecture Decision Record). Each entry records conte
 - **Decision:** (c) for the MVP; Microsoft equivalent only if the institution already uses Microsoft 365.
 - **Consequences:** fast to deploy in a browser, no hosting, institution-owned account; vendor dependency and Apps Script quotas; some UI limits.
 
-## D-002 — Fictional organization and synthetic data only
+## D-002 - Named after a real youth center, synthetic data only (superseded name in D-011)
 
 - **Date:** 2026-12-28
-- **Status:** Accepted
+- **Status:** Superseded in part by D-011
 - **Context:** Children's data is sensitive; the portfolio must be reusable without legal dependence; the author is in Russia and the target institutions are in Tunisia.
-- **Decision:** fictional organization + synthetic data only; public repository; explicit disclaimer in README and guides.
+- **Decision:** independent demonstration prototype using the name of دار الشباب القصر قفصة — Maison de Jeunes Gsar Gafsa for context, with **synthetic data only**, a public repository, an explicit disclaimer in README and guides, and no claim of official affiliation, commissioning, or deployment.
 - **Consequences:** no claim of real deployment; portfolio remains defensible; optional real institution collaboration is limited to presentation/workshop and never includes real data in this repository.
 
 ## D-003 — One-click staff UX; no new software or dashboard
@@ -58,7 +58,7 @@ Format: lightweight ADR (Architecture Decision Record). Each entry records conte
 - **Date:** 2026-12-29
 - **Status:** Accepted
 - **Context:** The director does not want to log in just to read numbers.
-- **Decision:** `generateMonthlyReport` aggregates from the `Attendance` sheet (per activity: active members, sessions, marks, members present, average per session), builds a PDF via a temporary Google Doc, emails it to `TEST_EMAIL`, logs a row in `Reports`, and is scheduled on day 1 at ~8h. A spreadsheet menu `Démo MJRA` allows a manual run.
+- **Decision:** `generateMonthlyReport` aggregates from the `Attendance` sheet (per activity: active members, sessions, marks, members present, average per session), builds a PDF via a temporary Google Doc, emails it to `TEST_EMAIL`, logs a row in `Reports`, and is scheduled on day 1 at ~8h. A spreadsheet menu `Démo MJGG` allows a manual run.
 - **Consequences:** reports live in the inbox; no dashboard to maintain; email quota limits noted.
 
 ## D-008 - Normalise dates stored as Date objects
@@ -73,9 +73,9 @@ Format: lightweight ADR (Architecture Decision Record). Each entry records conte
 
 - **Date:** 2026-12-29
 - **Status:** Accepted
-- **Context:** The first real form submission created `MJRA-016` but the email failed: `TypeError: Cannot read properties of null (reading 'setBold')` at `generateMembershipCard_`.
+- **Context:** The first real form submission created `MJGG-016` but the email failed: `TypeError: Cannot read properties of null (reading 'setBold')` at `generateMembershipCard_`.
 - **Decision:** do not chain `Paragraph.setText(...).setBold(...)`; call `setText` on the paragraph variable, then style the same object.
-- **Consequences:** card email delivered with PDF attachment and QR code for the next submission (`MJRA-017`); fixed in commit `4905cd2`.
+- **Consequences:** card email delivered with PDF attachment and QR code for the next submission (`MJGG-017`); fixed in commit `4905cd2`.
 
 ## D-010 - Demo helper functions stay in the script
 
@@ -87,7 +87,15 @@ Format: lightweight ADR (Architecture Decision Record). Each entry records conte
 
 ## Resolved questions
 
-- [x] Fictional organization name: **Maison des Jeunes Rêve & Action (MJRA — fictive)**; activities: Théâtre, Football, Informatique, Musique, Aide aux devoirs.
+- [x] Organization name: **دار الشباب القصر قفصة — Maison de Jeunes Gsar Gafsa (MJGG)** (independent demo; see D-011); activities: Théâtre, Football, Informatique, Musique, Aide aux devoirs.
 - [x] Guide languages: French for staff + Arabic for parents.
 - [x] Time budget: 6 working days per demo; 3 demo weeks + 12 study weeks recommended (15 weeks total).
 - [x] Browser/account: dedicated test Google account; all demo email is routed to `TEST_EMAIL` (owner's test inbox).
+
+## D-011 - Rename the demonstration organization to دار الشباب القصر قفصة / Maison de Jeunes Gsar Gafsa
+
+- **Date:** 2026-12-29
+- **Status:** Accepted
+- **Context:** The owner wants the demo to speak to a real local context in Gafsa instead of a fully invented name.
+- **Decision:** replace « Maison des Jeunes Rêve & Action (fictif) » by دار الشباب القصر قفصة — Maison de Jeunes Gsar Gafsa (MJGG); member ID prefix becomes `MJGG-`, QR payload `MJGG:<id>`, email tags `[DÉMO MJGG]`, menu `Démo MJGG`, web-app title `Présence — MJGG (démo)`. The prototype stays **independent**: not commissioned, not affiliated, not deployed; only synthetic data; explicit independence note in README, guides and script header. Live spreadsheet, form title and seed data were reset to `MJGG-001..015` with the same structure.
+- **Consequences:** existing `MJRA-*` test rows and emails belong to the old name and are not referenced any more; all public docs now use the new name.
