@@ -624,6 +624,38 @@ function generateMonthlyReport(monthParam) {
 }
 
 /**
+ * Adds deterministic synthetic attendance rows for the current month so the
+ * monthly report has meaningful figures during the demo. Safe to run twice.
+ */
+function seedDemoAttendance() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const cfg = getConfigMap_(ss);
+  const tz = cfg.TIMEZONE || ss.getSpreadsheetTimeZone();
+  const month = Utilities.formatDate(new Date(), tz, 'yyyy-MM');
+  const days = [5, 12, 19];
+  const seen = {};
+  readAttendance_(ss).forEach(function (r) { seen[r.member_id + '|' + r.date] = true; });
+  const members = readMembers_(ss).filter(function (m) {
+    return m.status === 'active' && m.member_id <= 'MJRA-015';
+  });
+  const sheet = ss.getSheetByName(SHEET_ATTENDANCE);
+  let added = 0;
+  days.forEach(function (d) {
+    const date = month + '-' + String(d).padStart(2, '0');
+    members.forEach(function (m, i) {
+      if ((i + d) % 3 === 0) return;
+      const key = m.member_id + '|' + date;
+      if (seen[key]) return;
+      sheet.appendRow([date + ' 17:30:00', date, m.member_id, m.display_name, m.activity, 'present']);
+      seen[key] = true;
+      added++;
+    });
+  });
+  console.log('seedDemoAttendance: ' + added + ' présences synthétiques ajoutées pour ' + month);
+  return added;
+}
+
+/**
  * Installs (or replaces) the monthly trigger: 1st of each month, around 8am.
  */
 function installMonthlyReportTrigger() {
