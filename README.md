@@ -39,8 +39,9 @@ Small youth centers, kindergartens, and primary schools in Tunisia often manage 
 | Deliverable | Status |
 |---|---|
 | Public repository with synthetic data | Day 1 scaffold |
-| Registration form → member ID → PDF card by email | Day 2 code ready |
-| Attendance web app + monthly report | Day 3 (next) |
+| Registration form → member ID → PDF card by email | Done (Day 2) |
+| One-click attendance web app (idempotent per day) | Code ready (Day 3) |
+| Monthly PDF report + scheduled email (1st of month) | Code ready (Day 3) |
 | One-page guide (FR + AR) | Day 4 |
 | 90-second video script + recording | Day 4–6 |
 | README, DECISIONS.md, scope, screenshots | Day 1–6 |
@@ -74,9 +75,10 @@ These are **estimates to be measured in a simulated scenario**, not client resul
 ## Repository layout
 
 ```
-apps-script/Code.gs     # Google Apps Script (setup, form trigger, PDF card)
+apps-script/Code.gs     # Google Apps Script (setup, form trigger, PDF card, attendance app, monthly report)
 docs/scope.md           # problem, users, workflow, scope, privacy baseline
 docs/setup-day2.md      # step-by-step setup (Google Sheet + Apps Script)
+docs/setup-day3.md      # attendance web app deployment + monthly report test
 DECISIONS.md            # architecture and product decision log
 data/synthetic/         # synthetic data only (never real data)
 ```

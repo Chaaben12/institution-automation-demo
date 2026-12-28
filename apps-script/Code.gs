@@ -13,6 +13,15 @@ const ORG_NAME_DEFAULT = 'Maison des Jeunes Rêve & Action (fictif)';
 const SHEET_MEMBERS = 'Members';
 const SHEET_ATTENDANCE = 'Attendance';
 const SHEET_CONFIG = 'Config';
+const SHEET_REPORTS = 'Reports';
+
+const REPORT_HEADERS = [
+  'month',
+  'generated_at',
+  'attendances',
+  'unique_members',
+  'sent_to'
+];
 
 const MEMBER_HEADERS = [
   'member_id',
@@ -99,6 +108,7 @@ function setupDemoInternal_() {
 
   ensureSheet_(ss, SHEET_MEMBERS, MEMBER_HEADERS);
   ensureSheet_(ss, SHEET_ATTENDANCE, ATTENDANCE_HEADERS);
+  ensureSheet_(ss, SHEET_REPORTS, REPORT_HEADERS);
   const configSheet = ensureSheet_(ss, SHEET_CONFIG, ['key', 'value', 'description']);
   console.log('setupDemo: sheets ready');
 
@@ -141,6 +151,9 @@ function setupDemoInternal_() {
 
   console.log('setupDemo: ensuring form submit trigger...');
   ensureFormSubmitTrigger_(ss);
+
+  console.log('setupDemo: installing monthly report trigger...');
+  installMonthlyReportTrigger_();
 
   cfg = getConfigMap_(ss);
   const message = 'Démo prête !\nFormulaire : ' + cfg.FORM_URL + '\nEmail de test : ' + cfg.TEST_EMAIL;
@@ -434,3 +447,353 @@ function generateMembershipCard_(memberId, name, activity, ageGroup, cfg) {
 function ping() {
   console.log('pong — le script fonctionne');
 }
+
+/* ------------------------------------------------------------------ */
+/* Day 3 — one-click attendance web app + monthly PDF report          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Menu shown when the spreadsheet is opened.
+ */
+function onOpen() {
+  try {
+    SpreadsheetApp.getUi()
+      .createMenu('Démo MJRA')
+      .addItem('Générer le rapport mensuel maintenant', 'generateMonthlyReport')
+      .addItem('Programmer le rapport mensuel (1er du mois)', 'installMonthlyReportTrigger')
+      .addToUi();
+  } catch (err) {
+    // Menu not available in every context.
+  }
+}
+
+/**
+ * Web app entry point (Deploy > New deployment > Web app).
+ * Serves the one-click attendance page.
+ */
+function doGet() {
+  return HtmlService.createHtmlOutput(ATTENDANCE_HTML)
+    .setTitle('Présence — MJRA (démo fictive)')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/**
+ * Data for the attendance page (called from the page via google.script.run).
+ */
+function getAttendanceData() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('Script non lié à une feuille.');
+  const cfg = getConfigMap_(ss);
+  const tz = cfg.TIMEZONE || ss.getSpreadsheetTimeZone();
+  const today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const presentSet = {};
+  readAttendance_(ss).forEach(function (r) {
+    if (r.date === today && r.status === 'present') presentSet[r.member_id] = true;
+  });
+  const members = readMembers_(ss)
+    .filter(function (m) { return m.status === 'active'; })
+    .map(function (m) {
+      return {
+        member_id: m.member_id,
+        display_name: m.display_name,
+        activity: m.activity,
+        present: !!presentSet[m.member_id]
+      };
+    });
+  return {
+    date: today,
+    org: cfg.ORG_NAME || ORG_NAME_DEFAULT,
+    activities: ACTIVITIES.slice(),
+    members: members
+  };
+}
+
+/**
+ * Records one attendance for today. Idempotent: a second click on the same
+ * day does not create a duplicate row.
+ */
+function recordAttendance(memberId) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const cfg = getConfigMap_(ss);
+  const tz = cfg.TIMEZONE || ss.getSpreadsheetTimeZone();
+  const now = new Date();
+  const date = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+  const ts = Utilities.formatDate(now, tz, 'yyyy-MM-dd HH:mm:ss');
+  const member = readMembers_(ss).find(function (m) {
+    return m.member_id === memberId && m.status === 'active';
+  });
+  if (!member) throw new Error('Membre inconnu ou inactif : ' + memberId);
+  const already = readAttendance_(ss).some(function (r) {
+    return r.date === date && r.member_id === memberId && r.status === 'present';
+  });
+  if (!already) {
+    ss.getSheetByName(SHEET_ATTENDANCE).appendRow([
+      ts, date, member.member_id, member.display_name, member.activity, 'present'
+    ]);
+  }
+  return {
+    ok: true,
+    already: already,
+    date: date,
+    member_id: member.member_id,
+    display_name: member.display_name,
+    activity: member.activity
+  };
+}
+
+/**
+ * Builds and emails the monthly PDF report, then logs it in the Reports sheet.
+ * With no argument it uses the current month (format yyyy-MM).
+ */
+function generateMonthlyReport(monthParam) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('Ouvrez ce script depuis Google Sheets.');
+  const cfg = getConfigMap_(ss);
+  const tz = cfg.TIMEZONE || ss.getSpreadsheetTimeZone();
+  const month =
+    typeof monthParam === 'string' && /^\d{4}-\d{2}$/.test(monthParam)
+      ? monthParam
+      : Utilities.formatDate(new Date(), tz, 'yyyy-MM');
+  const email = String(cfg.TEST_EMAIL || '').trim();
+  if (!email) throw new Error('TEST_EMAIL est vide dans l’onglet Config.');
+
+  const members = readMembers_(ss).filter(function (m) { return m.status === 'active'; });
+  const rows = readAttendance_(ss).filter(function (r) {
+    return String(r.date).slice(0, 7) === month && r.status === 'present';
+  });
+
+  const stats = ACTIVITIES.map(function (act) {
+    const actMembers = members.filter(function (m) { return m.activity === act; });
+    const actRows = rows.filter(function (r) { return r.activity === act; });
+    const sessions = {};
+    const presentMembers = {};
+    actRows.forEach(function (r) {
+      sessions[r.date] = true;
+      presentMembers[r.member_id] = true;
+    });
+    const sessionCount = Object.keys(sessions).length;
+    const markCount = actRows.length;
+    return {
+      activity: act,
+      members: actMembers.length,
+      sessions: sessionCount,
+      marks: markCount,
+      presentMembers: Object.keys(presentMembers).length,
+      avgPerSession: sessionCount ? Math.round((markCount / sessionCount) * 10) / 10 : 0
+    };
+  });
+
+  const totalMarks = rows.length;
+  const uniquePresent = {};
+  rows.forEach(function (r) { uniquePresent[r.member_id] = true; });
+  const uniqueCount = Object.keys(uniquePresent).length;
+
+  const pdf = buildMonthlyReportPdf_(month, stats, totalMarks, uniqueCount, members.length, cfg, tz);
+  MailApp.sendEmail({
+    to: email,
+    subject: '[DÉMO MJRA] Rapport mensuel — ' + month,
+    body:
+      'Bonjour,\n\n' +
+      'Veuillez trouver ci-joint le rapport mensuel de démonstration pour ' + month + '.\n' +
+      'Présences pointées : ' + totalMarks + ' — membres présents : ' + uniqueCount + '.\n\n' +
+      'Organisation fictive, données synthétiques. Aucune donnée réelle.\n\n' +
+      '— ' + (cfg.ORG_NAME || ORG_NAME_DEFAULT),
+    attachments: [pdf],
+    name: cfg.ORG_NAME || ORG_NAME_DEFAULT
+  });
+
+  ensureSheet_(ss, SHEET_REPORTS, REPORT_HEADERS);
+  ss.getSheetByName(SHEET_REPORTS).appendRow([
+    month,
+    Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm:ss'),
+    totalMarks,
+    uniqueCount,
+    email
+  ]);
+
+  const summary = {
+    month: month,
+    marks: totalMarks,
+    uniqueMembers: uniqueCount,
+    sentTo: email
+  };
+  console.log('Rapport mensuel envoyé : ' + JSON.stringify(summary));
+  return summary;
+}
+
+/**
+ * Installs (or replaces) the monthly trigger: 1st of each month, around 8am.
+ */
+function installMonthlyReportTrigger() {
+  installMonthlyReportTrigger_();
+  console.log('Rapport mensuel programmé : 1er de chaque mois vers 8h.');
+}
+
+function installMonthlyReportTrigger_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'generateMonthlyReport') {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+  ScriptApp.newTrigger('generateMonthlyReport').timeBased().onMonthDay(1).atHour(8).create();
+}
+
+function readMembers_(ss) {
+  const sheet = ss.getSheetByName(SHEET_MEMBERS);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  return sheet
+    .getRange(2, 1, sheet.getLastRow() - 1, MEMBER_HEADERS.length)
+    .getValues()
+    .map(function (r) {
+      return {
+        member_id: String(r[0]).trim(),
+        created_at: r[1],
+        display_name: String(r[2]).trim(),
+        age_group: String(r[3]).trim(),
+        activity: String(r[4]).trim(),
+        guardian_consent: String(r[5]).trim(),
+        status: String(r[6]).trim()
+      };
+    });
+}
+
+function readAttendance_(ss) {
+  const sheet = ss.getSheetByName(SHEET_ATTENDANCE);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  return sheet
+    .getRange(2, 1, sheet.getLastRow() - 1, ATTENDANCE_HEADERS.length)
+    .getValues()
+    .map(function (r) {
+      return {
+        timestamp: r[0],
+        date: String(r[1]).slice(0, 10),
+        member_id: String(r[2]).trim(),
+        display_name: String(r[3]).trim(),
+        activity: String(r[4]).trim(),
+        status: String(r[5]).trim()
+      };
+    });
+}
+
+function buildMonthlyReportPdf_(month, stats, totalMarks, uniqueCount, activeMembers, cfg, tz) {
+  const org = (cfg && cfg.ORG_NAME) || ORG_NAME_DEFAULT;
+  const doc = DocumentApp.create('mjra-report-' + month + '-' + Date.now());
+  const body = doc.getBody();
+
+  body
+    .appendParagraph('RAPPORT MENSUEL — DÉMO')
+    .setAlignment(DocumentApp.HorizontalAlignment.CENTER)
+    .setFontSize(18)
+    .setBold(true)
+    .setForegroundColor('#1b5e20');
+  body
+    .appendParagraph(org)
+    .setAlignment(DocumentApp.HorizontalAlignment.CENTER)
+    .setFontSize(12)
+    .setBold(true);
+  body
+    .appendParagraph('Période : ' + month + ' — document de démonstration, données fictives')
+    .setAlignment(DocumentApp.HorizontalAlignment.CENTER)
+    .setFontSize(9)
+    .setItalic(true)
+    .setForegroundColor('#666666');
+  body.appendHorizontalRule();
+
+  body.appendParagraph('Synthèse').setBold(true).setFontSize(13);
+  body.appendParagraph(
+    'Membres actifs : ' + activeMembers +
+    ' — Présences pointées : ' + totalMarks +
+    ' — Membres ayant participé : ' + uniqueCount
+  );
+
+  const header = ['Activité', 'Membres actifs', 'Séances', 'Présences', 'Membres présents', 'Moy./séance'];
+  const data = [header].concat(
+    stats.map(function (s) {
+      return [
+        s.activity,
+        String(s.members),
+        String(s.sessions),
+        String(s.marks),
+        String(s.presentMembers),
+        String(s.avgPerSession)
+      ];
+    })
+  );
+  const table = body.appendTable(data);
+  table.getRow(0).getCell(0).getChild(0).asParagraph().setBold(true);
+  for (let c = 0; c < header.length; c++) {
+    const cell = table.getRow(0).getCell(c);
+    cell.setBackgroundColor('#e8f5e9');
+    cell.getChild(0).asParagraph().setBold(true);
+  }
+
+  if (!totalMarks) {
+    body.appendParagraph('Aucune présence pointée sur cette période.');
+  }
+
+  body.appendParagraph('');
+  body.appendParagraph(
+    'Généré le ' + Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm') + ' (fuseau ' + tz + ').'
+  ).setFontSize(9).setForegroundColor('#666666');
+  body.appendParagraph('Projet de démonstration — aucune donnée réelle.').setFontSize(8).setForegroundColor('#888888');
+
+  doc.saveAndClose();
+  const file = DriveApp.getFileById(doc.getId());
+  const pdf = file.getAs(MimeType.PDF).setName('rapport-' + month + '.pdf');
+  file.setTrashed(true);
+  return pdf;
+}
+
+/* Attendance page (single file, no external assets). */
+const ATTENDANCE_HTML =
+'<!DOCTYPE html>' +
+'<html><head><meta charset="utf-8"><base target="_top">' +
+'<style>' +
+'body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:16px;background:#f6f8f7;color:#1c1c1c}' +
+'h1{font-size:20px;margin:0 0 4px;color:#1b5e20}' +
+'.warn{font-size:12px;color:#8a5a00;background:#fff4d6;border:1px solid #f0d58c;padding:8px;border-radius:6px;margin:8px 0 14px}' +
+'.date{font-weight:bold;margin:10px 0}' +
+'.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}' +
+'.act{padding:10px 14px;border-radius:20px;border:1px solid #9cc7a1;background:#fff;cursor:pointer;font-size:14px}' +
+'.act.sel{background:#1b5e20;color:#fff;border-color:#1b5e20}' +
+'.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}' +
+'.m{padding:14px 10px;border-radius:10px;border:1px solid #cfd8dc;background:#fff;font-size:15px;text-align:center;cursor:pointer}' +
+'.m.present{background:#d8f0da;border-color:#1b5e20;color:#1b5e20;font-weight:bold}' +
+'.m small{display:block;color:#607d8b;font-weight:normal;margin-top:2px}' +
+'#msg{margin-top:12px;font-size:13px;color:#607d8b;min-height:18px}' +
+'</style></head><body>' +
+'<h1 id="org">Présence — MJRA</h1>' +
+'<div class="warn">Démonstration : organisation fictive, données synthétiques uniquement. N’enregistrez aucune personne réelle.</div>' +
+'<div class="date" id="date">Chargement…</div>' +
+'<div class="acts" id="acts"></div>' +
+'<div class="grid" id="grid"></div>' +
+'<div id="msg"></div>' +
+'<script>' +
+'var state={date:"",activities:[],members:[],selected:""};' +
+'function load(){google.script.run.withSuccessHandler(render).withFailureHandler(err).getAttendanceData();}' +
+'function err(e){document.getElementById("msg").textContent="Erreur : "+(e && e.message ? e.message : e);}' +
+'function render(d){' +
+'state.date=d.date;state.activities=d.activities;state.members=d.members;' +
+'document.getElementById("org").textContent=d.org+" — Feuille de présence";' +
+'document.getElementById("date").textContent="Date : "+d.date;' +
+'if(!state.selected){state.selected=d.activities[0]||"";}' +
+'var acts=document.getElementById("acts");acts.innerHTML="";' +
+'d.activities.forEach(function(a){var b=document.createElement("button");b.className="act"+(a===state.selected?" sel":"");b.textContent=a;b.onclick=function(){state.selected=a;render(state);};acts.appendChild(b);});' +
+'var grid=document.getElementById("grid");grid.innerHTML="";' +
+'d.members.filter(function(m){return m.activity===state.selected;}).forEach(function(m){' +
+'var b=document.createElement("button");b.className="m"+(m.present?" present":"");' +
+'b.innerHTML=m.display_name+"<small>"+m.member_id+(m.present?" — présent ✓":"")+"</small>";' +
+'b.onclick=function(){if(m.present){document.getElementById("msg").textContent=m.display_name+" est déjà marqué présent aujourd’hui.";return;}mark(m);};' +
+'grid.appendChild(b);});' +
+'}' +
+'function mark(m){' +
+'document.getElementById("msg").textContent="Enregistrement de "+m.display_name+"…";' +
+'google.script.run.withSuccessHandler(function(r){' +
+'state.members.forEach(function(x){if(x.member_id===r.member_id){x.present=true;}});' +
+'render(state);' +
+'document.getElementById("msg").textContent=r.display_name+" enregistré présent ("+r.date+")"+(r.already?" — déjà présent":"")+".";' +
+'}).withFailureHandler(err).recordAttendance(m.member_id);' +
+'}' +
+'load();' +
+'</script></body></html>';
+
