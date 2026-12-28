@@ -315,7 +315,7 @@ function createRegistrationForm_(ss) {
   form
     .addTextItem()
     .setTitle(Q_NAME)
-    .setHelpText('Nom fictif, par exemple « Adhérent 16 ». Aucune donnée réelle.')
+    .setHelpText('Nom synthétique, par exemple « Adhérent 16 ». Aucune donnée réelle.')
     .setRequired(true);
   form.addMultipleChoiceItem().setTitle(Q_AGE).setChoiceValues(AGE_GROUPS).setRequired(true);
   form.addMultipleChoiceItem().setTitle(Q_ACT).setChoiceValues(ACTIVITIES).setRequired(true);
@@ -323,7 +323,7 @@ function createRegistrationForm_(ss) {
     .addMultipleChoiceItem()
     .setTitle(Q_CONSENT)
     .setChoiceValues(['Oui', 'Non', 'Sans objet (majeur)'])
-    .setHelpText('Pour un mineur : « Oui » seulement avec l’accord du représentant légal (démo fictive).')
+    .setHelpText('Pour un mineur : « Oui » seulement avec l’accord du représentant légal (démo).')
     .setRequired(true);
 
   console.log('createRegistrationForm_: questions ready');
@@ -382,7 +382,7 @@ function generateMembershipCard_(memberId, name, activity, ageGroup, cfg) {
     console.error('QR fetch failed: ' + err);
   }
 
-  const doc = DocumentApp.create('mjra-card-' + memberId + '-' + Date.now());
+  const doc = DocumentApp.create('mjgg-card-' + memberId + '-' + Date.now());
   const body = doc.getBody();
 
   const title = body.appendParagraph('CARTE DE MEMBRE — DÉMO');
@@ -396,7 +396,7 @@ function generateMembershipCard_(memberId, name, activity, ageGroup, cfg) {
   orgPara.setAlignment(DocumentApp.HorizontalAlignment.CENTER).setFontSize(13).setBold(true);
 
   const note = body.appendParagraph(
-    'Document de démonstration — données fictives, sans valeur officielle'
+    'Document de démonstration — données synthétiques, sans valeur officielle'
   );
   note
     .setAlignment(DocumentApp.HorizontalAlignment.CENTER)
@@ -732,7 +732,7 @@ function readAttendance_(ss) {
 
 function buildMonthlyReportPdf_(month, stats, totalMarks, uniqueCount, activeMembers, cfg, tz) {
   const org = (cfg && cfg.ORG_NAME) || ORG_NAME_DEFAULT;
-  const doc = DocumentApp.create('mjra-report-' + month + '-' + Date.now());
+  const doc = DocumentApp.create('mjgg-report-' + month + '-' + Date.now());
   const body = doc.getBody();
 
   body
@@ -747,7 +747,7 @@ function buildMonthlyReportPdf_(month, stats, totalMarks, uniqueCount, activeMem
     .setFontSize(12)
     .setBold(true);
   body
-    .appendParagraph('Période : ' + month + ' — document de démonstration, données fictives')
+    .appendParagraph('Période : ' + month + ' — document de démonstration, données synthétiques')
     .setAlignment(DocumentApp.HorizontalAlignment.CENTER)
     .setFontSize(9)
     .setItalic(true)
