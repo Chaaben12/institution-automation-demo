@@ -429,3 +429,8 @@ function generateMembershipCard_(memberId, name, activity, ageGroup, cfg) {
   file.setTrashed(true);
   return pdf;
 }
+
+/** Diagnostic: run ping() alone to check that Apps Script executes at all. */
+function ping() {
+  console.log('pong — le script fonctionne');
+}
