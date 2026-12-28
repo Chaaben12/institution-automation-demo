@@ -544,6 +544,18 @@ function recordAttendance(memberId) {
 }
 
 /**
+ * Demo helper: records today's attendance for three synthetic members using
+ * the exact same function as the web app button (MJRA-001..003).
+ */
+function demoCheckInToday() {
+  const result = ['MJRA-001', 'MJRA-002', 'MJRA-003'].map(function (id) {
+    return recordAttendance(id);
+  });
+  console.log('demoCheckInToday: ' + JSON.stringify(result));
+  return result;
+}
+
+/**
  * Builds and emails the monthly PDF report, then logs it in the Reports sheet.
  * With no argument it uses the current month (format yyyy-MM).
  */
