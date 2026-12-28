@@ -406,7 +406,9 @@ function generateMembershipCard_(memberId, name, activity, ageGroup, cfg) {
 
   const table = body.appendTable([['', '']]);
   const left = table.getCell(0, 0);
-  left.getChild(0).asParagraph().setText('Membre : ' + name).setBold(true).setFontSize(14);
+  const namePara = left.getChild(0).asParagraph();
+  namePara.setText('Membre : ' + name);
+  namePara.setBold(true).setFontSize(14);
   left.appendParagraph('ID : ' + memberId).setFontSize(12);
   left.appendParagraph('Activité : ' + activity).setFontSize(12);
   left.appendParagraph("Tranche d'âge : " + ageGroup).setFontSize(12);
